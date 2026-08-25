@@ -1,0 +1,12 @@
+import 'dotenv/config';
+import {connectDB} from '../config/db.js';
+import {Product,Gallery,Video} from '../models/index.js';
+const images=['/images/perfume-noir.jpg','/images/perfume-amber.jpg','/images/perfume-rose.jpg','/images/lumera-about.jpg'];
+await connectDB();
+const products=await Product.find().sort('createdAt');
+await Promise.all(products.map((product,index)=>Product.findByIdAndUpdate(product._id,{image:images[index%images.length]})));
+const gallery=await Gallery.find().sort('createdAt');
+await Promise.all(gallery.map((item,index)=>Gallery.findByIdAndUpdate(item._id,{imageUrl:images[index%images.length]})));
+await Video.updateMany({},{$set:{videoUrl:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'}});
+console.log(`Updated ${products.length} product images, ${gallery.length} gallery images, and video playback URLs.`);
+process.exit();
